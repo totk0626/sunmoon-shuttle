@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, Eye, EyeOff, Calendar, MapPin } from 'lucide-react';
-import { timeStringToMinutes, getDayInfo, isStudentCouncilTime, getStationStop } from '../utils/timeUtils';
+import { timeStringToMinutes, getDayInfo, isStudentHallStop, getStationStop } from '../utils/timeUtils';
+import { SCHEDULE_PERIOD } from '../data/shuttleData';
 
 export default function TimetableList({ route, currentTime, directionFilter = 'to_school' }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -41,7 +42,7 @@ export default function TimetableList({ route, currentTime, directionFilter = 't
 
     // Identify if this trip stops by Student Council Building (학생회관 승강장 경유)
     // 주말에는 학생회관 경유 없음 (학기 중 평일만)
-    const isStudentHall = ['weekday', 'friday'].includes(dayInfo.scheduleType) && item.campusDep && isStudentCouncilTime(item.campusDep);
+    const isStudentHall = Boolean(item.campusDep) && isStudentHallStop(dayInfo.scheduleType, item.campusDep);
 
     return {
       ...item,
@@ -108,7 +109,7 @@ export default function TimetableList({ route, currentTime, directionFilter = 't
               {/* Boarding Location Legend & Filter Bar */}
               <div className="timetable-legend-row">
                 <div className="boarding-legend-group">
-                  {['weekday', 'friday'].includes(dayInfo.scheduleType) ? (
+                  {SCHEDULE_PERIOD.studentHallStop !== false && ['weekday', 'friday'].includes(dayInfo.scheduleType) ? (
                     <span className="legend-chip legend-student-hall">
                       <MapPin size={11} /> 학생회관 경유 (13:30~15:30 / 19:30~막차)
                     </span>

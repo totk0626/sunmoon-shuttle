@@ -1,4 +1,4 @@
-import { SPECIAL_SCHEDULE_RULES_2026, SCHEDULE_PERIOD } from '../data/shuttleData.js';
+import { SPECIAL_SCHEDULE_RULES_2026, SCHEDULE_PERIOD, ROUTES } from '../data/shuttleData.js';
 
 /**
  * timeUtils.js - 셔틀버스 시간 계산 및 필터링 유틸리티
@@ -64,6 +64,13 @@ export function getScheduleInfo(dateObj, route = null) {
       badgeText = matchedRule.badgeText || '대체휴일(일요운행)';
       specialNotice = matchedRule.message;
     }
+  } else if ((day === 0 || day === 6) && SCHEDULE_PERIOD.weekendService === false) {
+    // 방학 등 주말 미운행 기간
+    scheduleType = 'none';
+    isNoService = true;
+    noServiceReason = SCHEDULE_PERIOD.weekendNoServiceMessage;
+    badgeText = dayName;
+    specialNotice = SCHEDULE_PERIOD.weekendNoServiceMessage;
   } else {
     // 일반 요일 판정
     if (day === 0) {
@@ -99,6 +106,8 @@ export function getScheduleInfo(dateObj, route = null) {
     } else if (scheduleType === 'weekday') {
       activeSchedule = route.schedule || [];
     }
+    // 특정 날짜까지만 운행하는 차편 제외
+    activeSchedule = activeSchedule.filter(item => !item.validUntil || dateKey <= item.validUntil);
   }
 
   return {
@@ -115,6 +124,7 @@ export function getScheduleInfo(dateObj, route = null) {
     isSaturday: scheduleType === 'saturday',
     isSunday: scheduleType === 'sunday',
     isWeekend: day === 0 || day === 6,
+    hasFridayExclusions: scheduleType === 'friday' && (route ? (route.schedule || []).some(item => item.friOff) : ROUTES.some(r => (r.schedule || []).some(item => item.friOff))),
     activeSchedule,
     holidayRule: matchedRule || null
   };
@@ -131,6 +141,13 @@ export function isStudentCouncilTime(timeStr) {
   const range1End = 15 * 60 + 30;   // 15:30
   const range2Start = 19 * 60 + 30; // 19:30
   return (mins >= range1Start && mins <= range1End) || mins >= range2Start;
+}
+
+// 학생회관 경유는 학기 중 평일에만 적용
+export function isStudentHallStop(scheduleType, timeStr) {
+  return SCHEDULE_PERIOD.studentHallStop !== false
+    && ['weekday', 'friday'].includes(scheduleType)
+    && isStudentCouncilTime(timeStr);
 }
 
 export function getBoardingStopLocation(dateObj) {
@@ -219,7 +236,7 @@ export function getUpcomingBuses(route, dateObj, directionFilter = 'to_school') 
       // 원본의 역 출발 시각을 도착 시각으로 단정하지 않는다.
       destTimeLabel: directionFilter === 'to_school' ? '도착' : '정류장 출발 기준',
       boardingNotice: directionFilter === 'to_school' ? ''
-        : `공대 승강장 출발${['weekday', 'friday'].includes(scheduleInfo.scheduleType) && isStudentCouncilTime(depTimeStr) ? ' · 학생회관 경유 (표시 시각은 공대 출발 기준)' : ''}`,
+        : `공대 승강장 출발${isStudentHallStop(scheduleInfo.scheduleType, depTimeStr) ? ' · 학생회관 경유 (표시 시각은 공대 출발 기준)' : ''}`,
       depMins,
       diffMins,
       diffSecs,

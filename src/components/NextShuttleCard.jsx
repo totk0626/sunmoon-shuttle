@@ -111,7 +111,7 @@ export default function NextShuttleCard({ selectedRoute, currentTime, directionF
               <div className="friday-notice-strip" style={{ backgroundColor: 'rgba(59, 130, 246, 0.15)', color: '#2563eb' }}>
                 <ShieldCheck size={12} /> {dayInfo.specialNotice}
               </div>
-            ) : dayInfo.isFriday ? (
+            ) : dayInfo.hasFridayExclusions ? (
               <div className="friday-notice-strip">
                 <ShieldCheck size={12} /> 금요일 미운행 차편 자동 제외 적용중
               </div>

@@ -6,7 +6,7 @@ import TimetableList from './components/TimetableList';
 import TimeSimulator from './components/TimeSimulator';
 import ConvenienceModal from './components/ConvenienceModal';
 import TravelLinks from './components/TravelLinks';
-import { ROUTES } from './data/shuttleData';
+import { ROUTES, SCHEDULE_PERIOD } from './data/shuttleData';
 import { recordVisit } from './utils/analytics';
 
 export default function App() {
@@ -86,7 +86,7 @@ export default function App() {
 
       <footer className="app-footer">
         <div className="container">
-          <div>© 2026 선문대학교 셔틀버스 실시간 시간표 (2026-2학기)</div>
+          <div>© 2026 선문대학교 셔틀버스 실시간 시간표 ({SCHEDULE_PERIOD.label})</div>
         </div>
       </footer>
 

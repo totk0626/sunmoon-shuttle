@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Phone, Copy, Check, MapPin, CreditCard, Calendar, AlertCircle, ShieldAlert } from 'lucide-react';
-import { HOLIDAY_NOTICES, GENERAL_INFO } from '../data/shuttleData';
+import { HOLIDAY_NOTICES, GENERAL_INFO, SCHEDULE_PERIOD } from '../data/shuttleData';
 
 export default function ConvenienceModal({ isOpen, onClose }) {
   const [activeTab, setActiveTab] = useState('stops');
@@ -61,7 +61,7 @@ export default function ConvenienceModal({ isOpen, onClose }) {
                   🏫 공대 셔틀장 탑승
                 </div>
                 <p style={{ fontSize: '0.82rem', color: 'var(--text-sub)' }}>
-                  위 학생회관 탑승 가능 시간대를 제외한 모든 시간대
+                  {SCHEDULE_PERIOD.studentHallStop === false ? '방학 중에는 모든 시간대' : '위 학생회관 탑승 가능 시간대를 제외한 모든 시간대'}
                 </p>
               </div>
 
@@ -78,7 +78,7 @@ export default function ConvenienceModal({ isOpen, onClose }) {
 
           {activeTab === 'holidays' && (
             <div className="tab-pane">
-              <div className="sheet-section-title"><Calendar size={14} /> 2026-2학기 휴무 안내</div>
+              <div className="sheet-section-title"><Calendar size={14} /> {SCHEDULE_PERIOD.label} 휴무 안내</div>
               {HOLIDAY_NOTICES.map((item, idx) => (
                 <div key={idx} className="holiday-item-row">
                   <div>

@@ -94,7 +94,7 @@ export default function TimeSimulator({ onClose, currentTime, onSetSimulatedTime
               <>토요일 시간표</>
             ) : previewInfo.isSunday ? (
               <>일요일 시간표</>
-            ) : previewInfo.isFriday ? (
+            ) : previewInfo.hasFridayExclusions ? (
               <>금요일 (금X 제외)</>
             ) : (
               <>평일 시간표</>
