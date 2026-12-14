@@ -502,20 +502,14 @@ body {
 .traffic-note-inline {
   font-size: 0.76rem;
   font-weight: 700;
-  color: #ea580c;
-  background-color: #fff7ed;
-  border: 1px solid #fed7aa;
-  padding: 1px 7px;
-  border-radius: 6px;
+  color: #dc2626;
   display: inline-flex;
   align-items: center;
   margin-left: 4px;
 }
 
 [data-theme="dark"] .traffic-note-inline {
-  color: #fb923c;
-  background-color: rgba(251, 146, 60, 0.12);
-  border-color: rgba(251, 146, 60, 0.25);
+  color: #f87171;
 }
 
 /* HERO NEXT SHUTTLE WIDGET CARD (리볼트 '추천하는 이유' 플랫 그레이 스타일) */
