@@ -16,14 +16,21 @@ export const TRAVEL_SERVICES = [
     id: 'korail',
     name: '코레일',
     webUrl: 'https://www.korail.com/',
-    // Main-screen scheme used by Korail's official web bundle. External app
-    // handoff depends on the installed app/browser; keep a visible web fallback.
-    mobileUrl: 'korailtalk://gotoMainViewContoller'
+    // Main-screen scheme used by Korail's official web bundle (iOS only:
+    // the Android app is driven through a JS bridge, not this scheme).
+    mobileUrl: 'korailtalk://gotoMainViewContoller',
+    // Android (코레일+, com.korail.talk): Chrome/Samsung Internet intent link.
+    // Opens the app if it accepts the scheme; otherwise falls back to the
+    // Play Store page, whose "열기" button launches the installed app.
+    androidUrl: 'intent://gotoMainViewContoller#Intent;scheme=korailtalk;package=com.korail.talk;'
+      + `S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id=com.korail.talk')};end`
   }
 ];
 
 export function getTravelLink(service, device = {}) {
-  const isMobile = /Android|iPhone|iPad|iPod/i.test(device.userAgent || '')
+  const userAgent = device.userAgent || '';
+  if (/Android/i.test(userAgent) && service.androidUrl) return service.androidUrl;
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(userAgent)
     || (device.platform === 'MacIntel' && device.maxTouchPoints > 1);
   return isMobile && service.mobileUrl ? service.mobileUrl : service.webUrl;
 }
